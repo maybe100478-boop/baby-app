@@ -86,9 +86,17 @@ dialog { width: min(440px, calc(100vw - 32px)); padding: 18px; border: 0; border
 dialog::backdrop { background: rgb(20 10 35 / .6); }
 dialog form { display: grid; gap: 12px; }
 
+/* 그림 카드 화면 */
+.frame { position: relative; display: grid; place-items: center; width: min(100%, 52dvh); aspect-ratio: 1; justify-self: center; border: 5px solid var(--moon); border-radius: 28px; background: #2c1836; overflow: hidden; }
+.frame > video, .frame > canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.frame > button { position: relative; font-size: 20px; }
+#shutter { justify-self: center; width: 76px; height: 76px; padding: 0; border: 6px solid var(--card); border-radius: 50%; background: var(--main); box-shadow: 0 0 0 4px var(--main); }
+#cardNote { min-height: 24px; text-align: center; }
+#cardResult h2 { font-size: 40px; }
+
 #player { display: grid; gap: 8px; padding: 10px 16px; background: var(--moon); color: #3b2440; }
 #player button { min-height: 44px; border-color: #3b2440; background: transparent; color: #3b2440; font-size: 16px; }
-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 12px max(8px, env(safe-area-inset-bottom, 0px)); background: var(--card); }
+nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 8px 12px max(8px, env(safe-area-inset-bottom, 0px)); background: var(--card); }
 nav button { display: grid; place-items: center; align-content: center; min-height: 56px; padding: 4px; border-color: transparent; font-size: 13px; }
 nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 nav button[aria-pressed=false] span { display: none; }
@@ -159,6 +167,19 @@ nav button[aria-pressed=false] span { display: none; }
     <div id="logs" style="display:grid;gap:8px"></div>
   </section>
 
+  <section id="tab-card" hidden>
+    <h1>그림 카드</h1>
+    <div class="frame">
+      <video id="cardVideo" playsinline muted></video>
+      <canvas id="cardPhoto" width="448" height="448" hidden></canvas>
+      <button type="button" class="main" id="cardStart">카메라 켜기</button>
+    </div>
+    <p id="cardNote" class="soft" aria-live="polite"></p>
+    <button type="button" id="shutter" aria-label="찍기" hidden></button>
+    <label id="cardPick" hidden>사진으로 찾기 <input id="cardFile" type="file" accept="image/*"></label>
+    <div class="card" id="cardResult" hidden></div>
+  </section>
+
   <section id="tab-more" hidden>
     <h1>더보기</h1>
     <div class="card" style="border:2px solid var(--warn)">
@@ -208,6 +229,8 @@ nav button[aria-pressed=false] span { display: none; }
       <h2>분석 방식 안내</h2>
       <p>소리는 이 기기에서만 분석하고, 저장하거나 전송하지 않아요. 소리로는 울음인지 옹알이인지를 구분해요. 이유는 마지막 수유, 기저귀, 수면 기록과 월령을 바탕으로 추정해요. 소리를 분석한 뒤 실제 이유를 3번 이상 선택하면 그때의 소리와 이유도 함께 참고해요.</p>
       <p><b>결과는 틀릴 수 있으며, 질병을 진단하는 앱이 아니에요.</b></p>
+      <p>그림 카드 사진도 이 기기에서만 알아보고, 저장하거나 전송하지 않아요. 이름을 말하는 음성은 기기에 따라 인터넷을 쓸 수 있어요.</p>
+      <p><a href="CREDITS.txt" style="color:inherit">사용한 소리와 기술</a></p>
     </div>
   </section>
 </main>
@@ -219,6 +242,7 @@ nav button[aria-pressed=false] span { display: none; }
 <nav id="nav" aria-label="메뉴">
   <button type="button" data-tab="listen" aria-label="홈"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg><span>홈</span></button>
   <button type="button" data-tab="sound" aria-label="사운드"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>사운드</span></button>
+  <button type="button" data-tab="card" aria-label="카드"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg><span>카드</span></button>
   <button type="button" data-tab="log" aria-label="기록"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>기록</span></button>
   <button type="button" data-tab="more" aria-label="더보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg><span>더보기</span></button>
 </nav>
@@ -546,7 +570,27 @@ nav button[aria-pressed=false] span { display: none; }
       "이 앱의 백업 파일이 아니거나 파일이 손상됐어요.": "This isn't a valid backup from this app, or the file is damaged.",
       "백업을 불러왔어요.": "Backup restored.",
       "숫자와 +만 적어 주세요.": "Use only numbers and +.",
-      "육아기록": "hugbebe-backup"
+      "육아기록": "hugbebe-backup",
+      "카드": "Cards",
+      "그림 카드": "Picture cards",
+      "카메라 켜기": "Turn on camera",
+      "찍기": "Take photo",
+      "사진으로 찾기": "Use a photo",
+      "처음 한 번만 약 60MB를 내려받아요. 와이파이를 추천해요.": "The first time, about 60 MB is downloaded. Wi-Fi is recommended.",
+      "준비하고 있어요. {0}%": "Getting ready… {0}%",
+      "카드를 네모 안에 꽉 채워 주세요.": "Fill the square with the card.",
+      "알아보는 중이에요.": "Looking…",
+      "카드를 찾지 못했어요. 밝은 곳에서 네모 안에 꽉 채워 다시 찍어 주세요.": "Couldn't find a card. Fill the square in good light and try again.",
+      "어떤 카드인가요?": "Which card is it?",
+      "다시 듣기": "Play again",
+      "다음 카드": "Next card",
+      "다른 카드예요": "It's a different card",
+      "그림 카드는 인터넷에 올린 앱에서 쓸 수 있어요.": "Picture cards work only in the online version of the app.",
+      "카메라를 쓸 수 없어요. 브라우저의 사이트 설정에서 카메라를 허용하거나 사진을 골라 주세요.": "The camera isn't available. Allow it in your browser's site settings, or choose a photo.",
+      "그림 카드를 준비하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.": "Couldn't get picture cards ready. Check your internet connection and try again.",
+      "사진을 알아보지 못했어요. 다른 사진으로 다시 해보세요.": "Couldn't read that photo. Try another one.",
+      "그림 카드 사진도 이 기기에서만 알아보고, 저장하거나 전송하지 않아요. 이름을 말하는 음성은 기기에 따라 인터넷을 쓸 수 있어요.": "Card photos are also analyzed only on this device and are never saved or sent. On some devices, the voice that says the names may use the internet.",
+      "사용한 소리와 기술": "Sound and technology credits"
     }
   };
   const lang = () => data.set.lang || (/^ko\b/i.test(navigator.language) ? "ko" : "en");
@@ -1171,7 +1215,7 @@ nav button[aria-pressed=false] span { display: none; }
   function render() {
     const now = Date.now();
     translatePage();
-    for (const name of ["listen", "sound", "log", "more"]) $("tab-" + name).hidden = name !== tab;
+    for (const name of ["listen", "sound", "card", "log", "more"]) $("tab-" + name).hidden = name !== tab;
     document.querySelectorAll("#nav button").forEach(b => {
       b.setAttribute("aria-pressed", String(b.dataset.tab === tab));
     });
@@ -1274,7 +1318,313 @@ nav button[aria-pressed=false] span { display: none; }
     $("sos").placeholder = inKorea() ? "119" : "";
   }
 
+  /* ========== 그림 카드 ========== */
+  const CARD_SURE = .6;   // 이만큼 확실할 때만 바로 말해요. 아니면 후보를 보여줘요
+  let cardJob = 0, cardStream = null, cardKit = null, cardPercent = 0;
+  let talkId = 0, talkSource = null, talkWords = null;   // talkWords: 말하는 도중에 목소리가 끊기지 않게 잡아둬요
+  const cardSounds = {};
+
+  // AI 파일은 카드 화면을 처음 쓸 때만 내려받아요
+  function loadCards() {
+    if (!cardKit) {
+      cardPercent = 0;
+      cardKit = makeKit().catch(error => { cardKit = null; throw error; });
+    }
+    return cardKit;
+  }
+  async function getFile(name) {
+    const answer = await fetch(name);
+    if (!answer.ok) throw new Error(name);
+    return answer;
+  }
+  async function makeKit() {
+    const info = await (await getFile("card-data.json")).json();
+    const ortReady = import(new URL("ort.wasm.min.mjs", location.href).href);
+    ortReady.catch(() => {});
+    // GitHub에 올릴 수 있게 나눈 파일을 차례로 받아 하나로 합쳐요
+    const all = info.model.size + info.engine.size;
+    let got = 0;
+    async function join({ size, files }) {
+      const whole = new Uint8Array(size);
+      let at = 0;
+      for (const name of files) {
+        const reader = (await getFile(name)).body.getReader();
+        for (let part = await reader.read(); !part.done; part = await reader.read()) {
+          whole.set(part.value, at);
+          at += part.value.length;
+          got += part.value.length;
+          cardPercent = Math.floor(got / all * 95);
+        }
+      }
+      if (at !== size) throw new Error("size");
+      return whole;
+    }
+    const engine = await join(info.engine), model = await join(info.model);
+    const ort = await ortReady;
+    ort.env.wasm.numThreads = 1;
+    ort.env.wasm.wasmPaths = new URL("./", location.href).href;
+    ort.env.wasm.wasmBinary = engine.buffer;
+    const session = await ort.InferenceSession.create(model, { executionProviders: ["wasm"] });
+    cardPercent = 100;
+
+    // 카드 이름마다 512개의 숫자가 있어요. 사진의 숫자와 가장 비슷한 이름을 찾아요
+    const bytes = Uint8Array.from(atob(info.vectors), c => c.charCodeAt(0)), numbers = new Int8Array(bytes.buffer), rows = [];
+    for (let i = 0; i < numbers.length; i += 512) rows.push(unit(Array.from(numbers.subarray(i, i + 512))));
+    const small = document.createElement("canvas"), pen = small.getContext("2d", { willReadFrequently: true });
+    small.width = small.height = 224;
+    pen.imageSmoothingQuality = "high";
+    const mean = [.48145466, .4578275, .40821073], spread = [.26862954, .26130258, .27577711];
+
+    async function look(photo) {
+      const sum = new Array(512).fill(0);
+      // 사진 전체와 가운데를 조금 확대한 모습을 함께 봐요
+      for (const zoom of [1, .8]) {
+        const side = photo.width * zoom, from = (photo.width - side) / 2;
+        pen.drawImage(photo, from, from, side, side, 0, 0, 224, 224);
+        const rgba = pen.getImageData(0, 0, 224, 224).data, input = new Float32Array(3 * 224 * 224);
+        for (let i = 0; i < 224 * 224; i++) for (let c = 0; c < 3; c++) input[c * 224 * 224 + i] = (rgba[i * 4 + c] / 255 - mean[c]) / spread[c];
+        const out = (await session.run({ image: new ort.Tensor("float32", input, [1, 3, 224, 224]) })).out.data;
+        for (let i = 0; i < 512; i++) sum[i] += out[i];
+      }
+      const seen = unit(sum), score = rows.map(row => info.scale * row.reduce((n, x, i) => n + x * seen[i], 0));
+      const top = Math.max(...score), part = score.map(x => Math.exp(x - top)), total = part.reduce((a, b) => a + b, 0);
+      const cards = info.cards.map((card, i) => ({ card, part: part[i] / total })).sort((a, b) => b.part - a.part);
+      return { cards, other: part.slice(info.cards.length).reduce((a, b) => a + b, 0) / total };
+    }
+    return { look };
+  }
+  function unit(list) {
+    const size = Math.sqrt(list.reduce((n, x) => n + x * x, 0)) || 1;
+    return list.map(x => x / size);
+  }
+
+  const cardNote = text => { if ($("cardNote").textContent !== text) $("cardNote").textContent = text; };
+  // 준비가 끝날 때까지 얼마나 받았는지 보여줘요
+  async function waitForCards(job) {
+    const show = () => { if (job === cardJob) cardNote(t("준비하고 있어요. {0}%", cardPercent)); };
+    const timer = setInterval(show, 300);
+    try {
+      const ready = loadCards();
+      show();
+      return await ready;
+    } finally {
+      clearInterval(timer);
+    }
+  }
+
+  function closeCards() {
+    cardJob++;
+    hush();
+    if (cardStream) cardStream.getTracks().forEach(track => track.stop());
+    cardStream = null;
+    $("cardVideo").srcObject = null;
+    $("cardStart").hidden = false;
+    for (const id of ["cardPhoto", "shutter", "cardPick", "cardResult"]) $(id).hidden = true;
+    $("cardFile").value = "";
+    cardNote(t("처음 한 번만 약 60MB를 내려받아요. 와이파이를 추천해요."));
+  }
+
+  async function openCards() {
+    closeCards();
+    const job = cardJob;
+    if (location.protocol === "file:") {
+      cardNote(t("그림 카드는 인터넷에 올린 앱에서 쓸 수 있어요."));
+      return;
+    }
+    $("cardStart").hidden = true;
+    let noCamera = false;
+    try {
+      const ready = waitForCards(job);
+      ready.catch(() => {});
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 1280 } } });
+        if (job !== cardJob) {
+          stream.getTracks().forEach(track => track.stop());
+          return;
+        }
+        cardStream = stream;
+        $("cardVideo").srcObject = stream;
+        await $("cardVideo").play();
+      } catch (e) {
+        noCamera = true;
+      }
+      await ready;
+      if (job !== cardJob) return;
+      if (noCamera) {
+        if (cardStream) cardStream.getTracks().forEach(track => track.stop());
+        cardStream = null;
+        $("cardVideo").srcObject = null;
+        $("cardPick").hidden = false;
+        $("cardStart").hidden = false;
+        cardNote(t("카메라를 쓸 수 없어요. 브라우저의 사이트 설정에서 카메라를 허용하거나 사진을 골라 주세요."));
+      } else nextCard();
+    } catch (e) {
+      if (job !== cardJob) return;
+      closeCards();
+      cardNote(t("그림 카드를 준비하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."));
+    }
+  }
+
+  function nextCard() {
+    cardJob++;
+    hush();
+    $("cardPhoto").hidden = true;
+    $("cardResult").hidden = true;
+    $("cardFile").value = "";
+    $("shutter").hidden = !cardStream;
+    $("cardPick").hidden = !!cardStream;
+    $("cardStart").hidden = !!cardStream;
+    cardNote(t("카드를 네모 안에 꽉 채워 주세요."));
+    $("view").scrollTop = 0;
+  }
+
+  async function snap(source, width, height) {
+    const job = ++cardJob, photo = $("cardPhoto"), side = Math.min(width, height);
+    try {
+      if (!side) throw new Error("empty");
+      const pen = photo.getContext("2d");
+      pen.imageSmoothingQuality = "high";
+      pen.fillStyle = "#fff";
+      pen.fillRect(0, 0, 448, 448);
+      pen.drawImage(source, (width - side) / 2, (height - side) / 2, side, side, 0, 0, 448, 448);
+      photo.hidden = false;
+      for (const id of ["cardStart", "shutter", "cardPick", "cardResult"]) $(id).hidden = true;
+      cardNote(t("알아보는 중이에요."));
+      await new Promise(done => setTimeout(done, 50));
+      const kit = await loadCards();
+      if (job !== cardJob) return;
+      const found = await kit.look(photo);
+      if (job !== cardJob) return;
+      cardNote("");
+      if (found.cards[0].part >= CARD_SURE) showCard(found.cards[0].card, found.cards);
+      else if (found.other > .75) {
+        nextCard();
+        cardNote(t("카드를 찾지 못했어요. 밝은 곳에서 네모 안에 꽉 채워 다시 찍어 주세요."));
+      } else {
+        $("cardResult").replaceChildren(el("h3", t("어떤 카드인가요?")), cardButtons(found.cards.slice(0, 3), found.cards), btn(t("다음 카드"), nextCard));
+        $("cardResult").hidden = false;
+        $("cardResult").scrollIntoView({ block: "nearest" });
+      }
+    } catch (e) {
+      if (job !== cardJob) return;
+      nextCard();
+      cardNote(t("사진을 알아보지 못했어요. 다른 사진으로 다시 해보세요."));
+    }
+  }
+
+  function cardButtons(some, all) {
+    const row = el("div", "", { className: "row" });
+    some.forEach(({ card }) => row.append(btn(card[lang()][0], () => {
+      unlockVoice();
+      showCard(card, all);
+    })));
+    return row;
+  }
+
+  function showCard(card, all) {
+    const [name, sound, info] = card[lang()], box = $("cardResult");
+    box.replaceChildren(el("h2", name));
+    if (lang() !== "en") box.append(el("p", card.en[0], { className: "big", lang: "en" }));
+    if (sound) box.append(el("b", sound));
+    box.append(el("p", info));
+    const row = el("div", "", { className: "row" });
+    row.append(btn(t("다시 듣기"), () => { unlockVoice(); tellCard(card); }), btn(t("다음 카드"), nextCard, "main"));
+    const others = el("details");
+    others.append(el("summary", t("다른 카드예요")), cardButtons(all.filter(one => one.card !== card).slice(0, 5), all));
+    box.append(row, others);
+    box.hidden = false;
+    box.scrollIntoView({ block: "nearest" });
+    tellCard(card);
+  }
+
+  /* 소리와 목소리 */
+  // 휴대폰에서는 버튼을 누른 순간에 소리를 깨워야 나중에 말할 수 있어요
+  function unlockVoice() {
+    try { wakeAudio(); } catch (e) {}
+    try { speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(" "), { volume: 0 })); } catch (e) {}
+  }
+  function hush() {
+    talkId++;
+    if (talkSource) try { talkSource.stop(); } catch (e) {}
+    talkSource = null;
+    if (talkWords) {
+      talkWords = null;
+      speechSynthesis.cancel();
+    }
+  }
+  function speak(text, voice) {
+    return new Promise(done => {
+      if (!window.speechSynthesis || !text) { done(); return; }
+      const words = talkWords = new SpeechSynthesisUtterance(text);
+      const timer = setTimeout(end, 4000 + text.length * 200);
+      function end() { clearTimeout(timer); done(); }
+      words.lang = voice;
+      words.voice = speechSynthesis.getVoices().find(one => one.lang.replace("_", "-") === voice) || null;
+      words.rate = .85;
+      words.pitch = 1.1;
+      words.volume = .8;
+      words.onend = words.onerror = end;
+      speechSynthesis.speak(words);
+    });
+  }
+  async function playCardSound(card, id) {
+    try {
+      cardSounds[card.key] = cardSounds[card.key] || await audio.decodeAudioData(await (await getFile(`sound-${card.key}.wav`)).arrayBuffer());
+      if (id !== talkId) return true;
+      if (audio.state !== "running") return false;
+      const source = audio.createBufferSource(), gain = audio.createGain();
+      source.buffer = cardSounds[card.key];
+      gain.gain.value = .5;   // 아기가 놀라지 않게 작게 틀어요
+      source.connect(gain).connect(audio.destination);
+      talkSource = source;
+      await new Promise(done => {
+        source.onended = done;
+        setTimeout(done, source.buffer.duration * 1000 + 500);
+        source.start();
+      });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  // 진짜 소리(없으면 흉내 말) → 한국어 이름 → 영어 이름 → 설명. 영어 화면에서는 영어만 말해요
+  async function tellCard(card) {
+    hush();
+    const id = talkId, ko = lang() === "ko", voice = ko ? "ko-KR" : "en-US", words = card[lang()];
+    await new Promise(done => setTimeout(done, 120));
+    if (id !== talkId) return;
+    const steps = [
+      async () => { if (!card.sound || !await playCardSound(card, id)) if (id === talkId) await speak(words[1], voice); },
+      () => speak(words[0] + "!", voice),
+      () => ko ? speak(card.en[0] + "!", "en-US") : null,
+      () => speak(words[2], voice)
+    ];
+    for (const step of steps) {
+      if (id !== talkId) return;
+      await step();
+    }
+  }
+
   /* ========== 버튼 연결 ========== */
+  $("cardStart").onclick = () => { unlockVoice(); openCards(); };
+  $("shutter").onclick = () => {
+    stopSound();   // 수면 사운드가 나오고 있으면 꺼요
+    unlockVoice();
+    snap($("cardVideo"), $("cardVideo").videoWidth, $("cardVideo").videoHeight);
+  };
+  $("cardFile").onchange = async () => {
+    const file = $("cardFile").files[0], job = cardJob;
+    if (!file) return;
+    stopSound();
+    unlockVoice();
+    try {
+      const picture = await createImageBitmap(file);
+      if (job === cardJob) await snap(picture, picture.width, picture.height);
+      picture.close();
+    } catch (e) {
+      if (job === cardJob) cardNote(t("사진을 알아보지 못했어요. 다른 사진으로 다시 해보세요."));
+    }
+  };
   $("listen").onclick = listen;
   document.querySelectorAll("[data-kind]").forEach(b => {
     b.onclick = () => {
@@ -1286,6 +1636,7 @@ nav button[aria-pressed=false] span { display: none; }
   document.querySelectorAll("#nav button").forEach(b => {
     b.onclick = () => {
       if (hearing) hearing.stop = true;
+      closeCards();
       tab = b.dataset.tab;
       if (tab === "more") fillBaby();
       render();
@@ -1389,6 +1740,7 @@ nav button[aria-pressed=false] span { display: none; }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       if (hearing) hearing.stop = true;
+      closeCards();
     } else {
       if (playing) { wakeAudio(); keepScreen(true); }
       render();
@@ -1402,6 +1754,7 @@ nav button[aria-pressed=false] span { display: none; }
 
   fillBaby();
   render();
+  closeCards();
 
   // 인터넷에 올린 앱은 한 번 연 뒤로 인터넷이 끊겨도 열 수 있게 해요
   if ("serviceWorker" in navigator && location.protocol !== "file:") {

@@ -1,0 +1,52 @@
+hugbebe credits
+
+Image recognition model
+TinyCLIP-ViT-40M-32-Text-19M-LAION400M (vision encoder, converted to ONNX and quantized)
+https://huggingface.co/wkcn/TinyCLIP-ViT-40M-32-Text-19M-LAION400M
+Published under the MIT License. Copyright (c) Microsoft Corporation.
+
+Runtime
+ONNX Runtime Web 1.22.0, https://github.com/microsoft/onnxruntime
+MIT License. Copyright (c) Microsoft Corporation.
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Sounds (from Wikimedia Commons; trimmed, converted to mono, volume adjusted)
+- tiger: "439280 schots angry-tiger.wav", schots, CC0
+  https://commons.wikimedia.org/wiki/File:439280_schots_angry-tiger.wav
+- lion: "Lion raring-sound1TamilNadu178.ogg", த*உழவன், Public domain
+  https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg
+- cat: "Maullido de gata hembra joven.ogg", George Miquilena, CC0
+  https://commons.wikimedia.org/wiki/File:Maullido_de_gata_hembra_joven.ogg
+- sheep: "Sheep bleating.ogg", earthcalling, Public domain
+  https://commons.wikimedia.org/wiki/File:Sheep_bleating.ogg
+- goat: "Herd of goats bleating.ogg", stephan, Public domain
+  https://commons.wikimedia.org/wiki/File:Herd_of_goats_bleating.ogg
+- horse: "Wiehern.ogg", Hü ., Public domain
+  https://commons.wikimedia.org/wiki/File:Wiehern.ogg
+- chicken: "Medium rooster crowing.ogg", alys, Public domain
+  https://commons.wikimedia.org/wiki/File:Medium_rooster_crowing.ogg
+- elephant: "Elephant voice - trumpeting.ogg", தகவலுழவன், CC0
+  https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg
+- train: "Teplovoz sound.ogg", Alex Alex Lep, Public domain
+  https://commons.wikimedia.org/wiki/File:Teplovoz_sound.ogg
+- helicopter: "Helicopter over quiet neighbourhood.ogg", ezwa, Public domain
+  https://commons.wikimedia.org/wiki/File:Helicopter_over_quiet_neighbourhood.ogg
