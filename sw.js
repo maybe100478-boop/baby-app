@@ -3,7 +3,7 @@
 const CACHE = "agaya-app-v1";
 // 크고 잘 바뀌지 않는 카드 파일. 파일을 새로 바꾸면 아래 숫자를 하나 올려요
 const CARDS = "agaya-app-cards-v2";
-const CARD_FILES = /\/(ort[\w.-]+\.mjs|(model|engine)-part-\d+\.bin|card-data\.json|sound-[a-z]+\.wav)$/;
+const CARD_FILES = /\/(ort[\w.-]+\.mjs|(model|engine)-part-\d+\.bin|text-data\.json|text-[a-z]+(-part-\d+)?\.bin|card-data\.json|sound-[a-z]+\.wav)$/;
 const FILES = ["./", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", event => {

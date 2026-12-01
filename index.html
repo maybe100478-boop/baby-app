@@ -33,12 +33,12 @@ h1 { font-size: 32px; line-height: 1.1; }
 h2 { font-size: 24px; line-height: 1.25; }
 h3 { font-size: 18px; }
 ul { padding-left: 20px; }
-main { overflow-y: auto; padding: max(20px, env(safe-area-inset-top, 0px)) 16px 24px; }
+main { overflow: hidden auto; touch-action: pan-y pinch-zoom; padding: max(20px, env(safe-area-inset-top, 0px)) 16px 24px; }
 main > section { display: grid; gap: 14px; }
 .card { display: grid; gap: 10px; padding: 16px; border-radius: 18px; background: var(--card); }
 .soft { color: var(--soft); font-size: 14px; }
 .warn { color: var(--warn); font-weight: 700; }
-button { min-height: 48px; padding: 8px 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font-size: 17px; line-height: 1.25; cursor: pointer; touch-action: manipulation; }
+button { min-height: 48px; padding: 8px 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font-size: 17px; line-height: 1.25; cursor: pointer; touch-action: pan-y pinch-zoom; }
 button:hover { border-color: var(--main); }
 button:active { transform: translateY(1px); }
 button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }
@@ -86,23 +86,31 @@ dialog { width: min(440px, calc(100vw - 32px)); padding: 18px; border: 0; border
 dialog::backdrop { background: rgb(20 10 35 / .6); }
 dialog form { display: grid; gap: 12px; }
 
-/* 그림 카드 화면 */
+/* 그림 카드 화면: 누르는 버튼은 엄지손가락이 닿는 아래쪽에 둬요 */
+#tab-card { display: flex; flex-direction: column; min-height: 100%; }
+#tab-card .frame { flex: none; align-self: center; }
+#tab-card #shutter, #tab-card #cardStart { flex: none; align-self: center; margin-top: auto; margin-bottom: 12px; }
+#cardStart { min-height: 64px; padding-inline: 32px; font-size: 20px; }
+.frame > svg { width: 72px; fill: none; stroke: var(--moon); stroke-width: 1.5; }
 .frame { position: relative; display: grid; place-items: center; width: min(100%, 52dvh); aspect-ratio: 1; justify-self: center; border: 5px solid var(--moon); border-radius: 28px; background: #2c1836; overflow: hidden; }
 .frame > video, .frame > canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.frame > button { position: relative; font-size: 20px; }
 #shutter { justify-self: center; width: 76px; height: 76px; padding: 0; border: 6px solid var(--card); border-radius: 50%; background: var(--main); box-shadow: 0 0 0 4px var(--main); }
 #cardNote { min-height: 24px; text-align: center; }
 #cardResult h2 { font-size: 40px; }
 
 #player { display: grid; gap: 8px; padding: 10px 16px; background: var(--moon); color: #3b2440; }
 #player button { min-height: 44px; border-color: #3b2440; background: transparent; color: #3b2440; font-size: 16px; }
-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 8px 12px max(8px, env(safe-area-inset-bottom, 0px)); background: var(--card); }
+/* 좌우로 밀어서 메뉴 바꾸기 */
+.from-right { animation: slide .2s ease-out; --from: 48px; }
+.from-left { animation: slide .2s ease-out; --from: -48px; }
+@keyframes slide { from { transform: translateX(var(--from)); opacity: .3; } }
+nav { touch-action: pan-y pinch-zoom; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 8px 12px max(8px, env(safe-area-inset-bottom, 0px)); background: var(--card); }
 nav button { display: grid; place-items: center; align-content: center; min-height: 56px; padding: 4px; border-color: transparent; font-size: 13px; }
 nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 nav button[aria-pressed=false] span { display: none; }
 #toast { position: fixed; z-index: 5; left: 50%; bottom: 84px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-radius: 14px; background: #3b2440; color: #fff; }
 #toast button { min-height: 44px; background: transparent; color: var(--moon); border: 0; }
-@media (prefers-reduced-motion: reduce) { #glow { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #glow { transition: none; } .from-right, .from-left { animation: none; } }
 </style>
 </head>
 
@@ -170,11 +178,12 @@ nav button[aria-pressed=false] span { display: none; }
   <section id="tab-card" hidden>
     <h1>그림 카드</h1>
     <div class="frame">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg>
       <video id="cardVideo" playsinline muted></video>
-      <canvas id="cardPhoto" width="448" height="448" hidden></canvas>
-      <button type="button" class="main" id="cardStart">카메라 켜기</button>
+      <canvas id="cardPhoto" width="960" height="960" hidden></canvas>
     </div>
     <p id="cardNote" class="soft" aria-live="polite"></p>
+    <button type="button" class="main" id="cardStart">카메라 켜기</button>
     <button type="button" id="shutter" aria-label="찍기" hidden></button>
     <label id="cardPick" hidden>사진으로 찾기 <input id="cardFile" type="file" accept="image/*"></label>
     <div class="card" id="cardResult" hidden></div>
@@ -576,11 +585,11 @@ nav button[aria-pressed=false] span { display: none; }
       "카메라 켜기": "Turn on camera",
       "찍기": "Take photo",
       "사진으로 찾기": "Use a photo",
-      "처음 한 번만 약 60MB를 내려받아요. 와이파이를 추천해요.": "The first time, about 60 MB is downloaded. Wi-Fi is recommended.",
+      "처음 한 번만 약 75MB를 내려받아요. 와이파이를 추천해요.": "The first time, about 75 MB is downloaded. Wi-Fi is recommended.",
       "준비하고 있어요. {0}%": "Getting ready… {0}%",
-      "카드를 네모 안에 꽉 채워 주세요.": "Fill the square with the card.",
+      "카드나 글자를 네모 안에 꽉 채워 주세요.": "Fill the square with the card or words.",
       "알아보는 중이에요.": "Looking…",
-      "카드를 찾지 못했어요. 밝은 곳에서 네모 안에 꽉 채워 다시 찍어 주세요.": "Couldn't find a card. Fill the square in good light and try again.",
+      "카드나 글자를 찾지 못했어요. 밝은 곳에서 네모 안에 꽉 채워 다시 찍어 주세요.": "Couldn't find a card or words. Fill the square in good light and try again.",
       "어떤 카드인가요?": "Which card is it?",
       "다시 듣기": "Play again",
       "다음 카드": "Next card",
@@ -590,7 +599,8 @@ nav button[aria-pressed=false] span { display: none; }
       "그림 카드를 준비하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.": "Couldn't get picture cards ready. Check your internet connection and try again.",
       "사진을 알아보지 못했어요. 다른 사진으로 다시 해보세요.": "Couldn't read that photo. Try another one.",
       "그림 카드 사진도 이 기기에서만 알아보고, 저장하거나 전송하지 않아요. 이름을 말하는 음성은 기기에 따라 인터넷을 쓸 수 있어요.": "Card photos are also analyzed only on this device and are never saved or sent. On some devices, the voice that says the names may use the internet.",
-      "사용한 소리와 기술": "Sound and technology credits"
+      "사용한 소리와 기술": "Sound and technology credits",
+      "글자 읽기": "Read the words"
     }
   };
   const lang = () => data.set.lang || (/^ko\b/i.test(navigator.language) ? "ko" : "en");
@@ -1339,10 +1349,11 @@ nav button[aria-pressed=false] span { display: none; }
   }
   async function makeKit() {
     const info = await (await getFile("card-data.json")).json();
+    const words = await (await getFile("text-data.json")).json();
     const ortReady = import(new URL("ort.wasm.min.mjs", location.href).href);
     ortReady.catch(() => {});
     // GitHub에 올릴 수 있게 나눈 파일을 차례로 받아 하나로 합쳐요
-    const all = info.model.size + info.engine.size;
+    const all = info.model.size + info.engine.size + words.find.size + words.read.size;
     let got = 0;
     async function join({ size, files }) {
       const whole = new Uint8Array(size);
@@ -1360,11 +1371,14 @@ nav button[aria-pressed=false] span { display: none; }
       return whole;
     }
     const engine = await join(info.engine), model = await join(info.model);
+    const findModel = await join(words.find), readModel = await join(words.read);
     const ort = await ortReady;
     ort.env.wasm.numThreads = 1;
     ort.env.wasm.wasmPaths = new URL("./", location.href).href;
     ort.env.wasm.wasmBinary = engine.buffer;
     const session = await ort.InferenceSession.create(model, { executionProviders: ["wasm"] });
+    const finder = await ort.InferenceSession.create(findModel, { executionProviders: ["wasm"] });
+    const reader = await ort.InferenceSession.create(readModel, { executionProviders: ["wasm"] });
     cardPercent = 100;
 
     // 카드 이름마다 512개의 숫자가 있어요. 사진의 숫자와 가장 비슷한 이름을 찾아요
@@ -1391,7 +1405,129 @@ nav button[aria-pressed=false] span { display: none; }
       const cards = info.cards.map((card, i) => ({ card, part: part[i] / total })).sort((a, b) => b.part - a.part);
       return { cards, other: part.slice(info.cards.length).reduce((a, b) => a + b, 0) / total };
     }
-    return { look };
+
+    // 그림의 색을 AI가 읽는 순서(파랑, 초록, 빨강)로 바꿔요
+    function colors(pen, width, height, mean, spread, full = width) {
+      const rgba = pen.getImageData(0, 0, width, height).data, input = new Float32Array(3 * height * full);
+      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) for (let c = 0; c < 3; c++) {
+        input[(c * height + y) * full + x] = (rgba[(y * width + x) * 4 + 2 - c] / 255 - mean[c]) / spread[c];
+      }
+      return new ort.Tensor("float32", input, [1, 3, height, full]);
+    }
+    // 1단계: 글자가 있는 곳을 찾아요. 2단계: 한 줄씩 똑바로 잘라 읽어요
+    async function read(photo) {
+      const size = 640, page = document.createElement("canvas"), pagePen = page.getContext("2d", { willReadFrequently: true });
+      page.width = page.height = size;
+      pagePen.imageSmoothingQuality = "high";
+      pagePen.drawImage(photo, 0, 0, size, size);
+      const found = await finder.run({ [finder.inputNames[0]]: colors(pagePen, size, size, [.485, .456, .406], [.229, .224, .225]) });
+      const boxes = textBoxes(found[finder.outputNames[0]].data, size).slice(0, 8), zoom = photo.width / size, lines = [];
+      for (const box of boxes) {
+        const line = document.createElement("canvas"), linePen = line.getContext("2d", { willReadFrequently: true });
+        line.height = 48;
+        line.width = clamp(Math.round(48 * box.w / box.h), 16, 960);
+        linePen.imageSmoothingQuality = "high";
+        linePen.scale(line.width / box.w, 48 / box.h);
+        linePen.translate(box.w / 2, box.h / 2);
+        linePen.rotate(-box.angle);
+        linePen.translate(-box.x, -box.y);
+        linePen.scale(1 / zoom, 1 / zoom);
+        linePen.drawImage(photo, 0, 0);
+        const half = [.5, .5, .5], input = colors(linePen, line.width, 48, half, half, Math.max(320, line.width));
+        const out = (await reader.run({ [reader.inputNames[0]]: input }))[reader.outputNames[0]], [, steps, kinds] = out.dims;
+        let text = "", before = 0, sure = 0, count = 0;
+        for (let i = 0; i < steps; i++) {
+          let best = 0;
+          for (let k = 1; k < kinds; k++) if (out.data[i * kinds + k] > out.data[i * kinds + best]) best = k;
+          if (best && best !== before) {
+            text += best > words.letters.length ? " " : words.letters[best - 1];
+            sure += out.data[i * kinds + best];
+            count++;
+          }
+          before = best;
+        }
+        text = text.normalize("NFC").replace(/\s+/g, " ").trim();
+        if (count && /[가-힣]|[a-z]{2}/i.test(text)) lines.push({ text, sure: sure / count, x: box.x, y: box.y, h: box.h });
+      }
+      return lines.sort((a, b) => a.y - b.y);
+    }
+    return { look, read, alias: words.alias };
+  }
+
+  // 글자 지도에서 이어진 부분을 찾아, 기울어진 네모로 둘러싸요
+  function textBoxes(map, size) {
+    const seen = new Uint8Array(size * size), stack = [], boxes = [];
+    for (let start = 0; start < seen.length; start++) {
+      if (seen[start] || map[start] < .3) continue;
+      const rows = new Map();
+      let area = 0, sum = 0;
+      seen[start] = 1;
+      stack.push(start);
+      while (stack.length) {
+        const at = stack.pop(), x = at % size, y = (at - x) / size, row = rows.get(y);
+        area++;
+        sum += map[at];
+        if (row) { row[0] = Math.min(row[0], x); row[1] = Math.max(row[1], x); } else rows.set(y, [x, x]);
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx, ny = y + dy, next = ny * size + nx;
+          if (nx < 0 || ny < 0 || nx >= size || ny >= size || seen[next] || map[next] < .3) continue;
+          seen[next] = 1;
+          stack.push(next);
+        }
+      }
+      if (area < 40 || sum / area < .55) continue;
+      const edge = [];
+      rows.forEach(([a, b], y) => edge.push([a, y], [b + 1, y], [a, y + 1], [b + 1, y + 1]));
+      let best = null;
+      for (let turn = -30; turn <= 30; turn += 2) {
+        const angle = turn * Math.PI / 180, cos = Math.cos(angle), sin = Math.sin(angle);
+        let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+        for (const [x, y] of edge) {
+          const u = x * cos + y * sin, v = y * cos - x * sin;
+          left = Math.min(left, u); right = Math.max(right, u);
+          top = Math.min(top, v); bottom = Math.max(bottom, v);
+        }
+        const w = right - left, h = bottom - top, u = (left + right) / 2, v = (top + bottom) / 2;
+        const cost = w * h * (1 + Math.abs(turn) * .004);   // 비슷하면 덜 기울어진 쪽을 골라요
+        if (!best || cost < best.cost) best = { cost, angle, w, h, x: u * cos - v * sin, y: u * sin + v * cos };
+      }
+      const grow = best.w * best.h * 1.5 / (2 * (best.w + best.h)) * 2;   // 글자 가장자리가 잘리지 않게 넓혀요
+      best.w += grow;
+      best.h += grow;
+      if (best.h >= 10 && best.h <= best.w * 1.6) boxes.push(best);
+    }
+    return boxes.sort((a, b) => b.w * b.h - a.w * a.h);
+  }
+
+  // 읽은 글자 중에 아는 카드 이름이 있는지 찾아요
+  function matchWords(lines, cards, alias) {
+    const plain = text => text.toLowerCase().replace(/[^a-z가-힣]/g, ""), words = new Set();
+    lines.forEach(({ text }, i) => {
+      words.add(plain(text));
+      (text.match(/[가-힣]+|[a-z]+/gi) || []).forEach(word => words.add(plain(word)));
+      (text.match(/[가-힣 ]+|[a-z ]+/gi) || []).forEach(word => words.add(plain(word)));
+      if (lines[i + 1]) words.add(plain(text + lines[i + 1].text));
+    });
+    const hits = [];
+    for (const one of cards) {
+      for (const name of [one.card.ko[0], one.card.en[0], ...(alias[one.card.key] || [])].map(plain)) {
+        // 배(타는 배, 먹는 배)처럼 한 글자는 뜻이 여럿이라 그림도 비슷해야 해요
+        const exact = words.has(name) && (name.length > 1 || one.part >= .1);
+        const close = one.part >= .3 && [...words].some(word => oneLetterOff(word, name));
+        if (exact || close) hits.push({ ...one, name });
+      }
+    }
+    // "곰 인형"이면 "곰"은 빼요
+    const kept = hits.filter(hit => !hits.some(other => other.card !== hit.card && other.name.length > hit.name.length && other.name.includes(hit.name)));
+    return kept.filter((hit, i) => kept.findIndex(other => other.card === hit.card) === i);
+  }
+  // 글자 하나만 다르면 잘못 읽은 것으로 봐요. 짧은 단어는 헷갈릴 수 있어서 빼요
+  function oneLetterOff(a, b) {
+    if (Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < (/[가-힣]/.test(b) ? 3 : 5)) return false;
+    let i = 0, j = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    while (j < Math.min(a.length, b.length) - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+    return Math.max(a.length, b.length) - i - j <= 1;
   }
   function unit(list) {
     const size = Math.sqrt(list.reduce((n, x) => n + x * x, 0)) || 1;
@@ -1421,7 +1557,7 @@ nav button[aria-pressed=false] span { display: none; }
     $("cardStart").hidden = false;
     for (const id of ["cardPhoto", "shutter", "cardPick", "cardResult"]) $(id).hidden = true;
     $("cardFile").value = "";
-    cardNote(t("처음 한 번만 약 60MB를 내려받아요. 와이파이를 추천해요."));
+    cardNote(t("처음 한 번만 약 75MB를 내려받아요. 와이파이를 추천해요."));
   }
 
   async function openCards() {
@@ -1474,7 +1610,7 @@ nav button[aria-pressed=false] span { display: none; }
     $("shutter").hidden = !cardStream;
     $("cardPick").hidden = !!cardStream;
     $("cardStart").hidden = !!cardStream;
-    cardNote(t("카드를 네모 안에 꽉 채워 주세요."));
+    cardNote(t("카드나 글자를 네모 안에 꽉 채워 주세요."));
     $("view").scrollTop = 0;
   }
 
@@ -1485,8 +1621,8 @@ nav button[aria-pressed=false] span { display: none; }
       const pen = photo.getContext("2d");
       pen.imageSmoothingQuality = "high";
       pen.fillStyle = "#fff";
-      pen.fillRect(0, 0, 448, 448);
-      pen.drawImage(source, (width - side) / 2, (height - side) / 2, side, side, 0, 0, 448, 448);
+      pen.fillRect(0, 0, 960, 960);
+      pen.drawImage(source, (width - side) / 2, (height - side) / 2, side, side, 0, 0, 960, 960);
       photo.hidden = false;
       for (const id of ["cardStart", "shutter", "cardPick", "cardResult"]) $(id).hidden = true;
       cardNote(t("알아보는 중이에요."));
@@ -1495,21 +1631,47 @@ nav button[aria-pressed=false] span { display: none; }
       if (job !== cardJob) return;
       const found = await kit.look(photo);
       if (job !== cardJob) return;
+      let lines = [];
+      try { lines = await kit.read(photo); } catch (e) {}   // 글자를 못 읽어도 그림은 알려줘요
+      if (job !== cardJob) return;
       cardNote("");
-      if (found.cards[0].part >= CARD_SURE) showCard(found.cards[0].card, found.cards);
+      const best = found.cards[0], matched = matchWords(lines.filter(line => line.sure >= .7), found.cards, kit.alias);
+      // 가장 큰 글자와 크기가 비슷한 줄만, 많아도 3줄까지 읽어요
+      const clear = lines.filter(line => line.sure >= .75), tall = Math.max(0, ...clear.map(line => line.h));
+      const text = clear.filter(line => line.h >= tall * .5).slice(0, 3).map(line => line.text.slice(0, 60));
+      if (matched.length === 1 || matched[0]?.part >= .3) showCard(matched[0].card, found.cards);
+      else if (matched.length) pickCard(matched.slice(0, 5), found.cards);
+      else if (text.length && best.part < .85) showText(text, found.cards);
+      else if (best.part >= CARD_SURE) showCard(best.card, found.cards, text);
       else if (found.other > .75) {
         nextCard();
-        cardNote(t("카드를 찾지 못했어요. 밝은 곳에서 네모 안에 꽉 채워 다시 찍어 주세요."));
-      } else {
-        $("cardResult").replaceChildren(el("h3", t("어떤 카드인가요?")), cardButtons(found.cards.slice(0, 3), found.cards), btn(t("다음 카드"), nextCard));
-        $("cardResult").hidden = false;
-        $("cardResult").scrollIntoView({ block: "nearest" });
-      }
+        cardNote(t("카드나 글자를 찾지 못했어요. 밝은 곳에서 네모 안에 꽉 채워 다시 찍어 주세요."));
+      } else pickCard(found.cards.slice(0, 3), found.cards);
     } catch (e) {
       if (job !== cardJob) return;
       nextCard();
       cardNote(t("사진을 알아보지 못했어요. 다른 사진으로 다시 해보세요."));
     }
+  }
+
+  function pickCard(some, all) {
+    $("cardResult").replaceChildren(el("h3", t("어떤 카드인가요?")), cardButtons(some, all), btn(t("다음 카드"), nextCard));
+    $("cardResult").hidden = false;
+    $("cardResult").scrollIntoView({ block: "end" });
+  }
+  function cardActions(again, some, all) {
+    const row = el("div", "", { className: "row" }), others = el("details");
+    row.append(btn(t("다시 듣기"), () => { unlockVoice(); again(); }), btn(t("다음 카드"), nextCard, "main"));
+    others.append(el("summary", t("다른 카드예요")), cardButtons(some, all));
+    return [others, row];
+  }
+  // 목록에 없는 단어는 적힌 그대로 보여주고 읽어요
+  function showText(text, all) {
+    const box = $("cardResult");
+    box.replaceChildren(...text.map(line => el("h2", line)), ...cardActions(() => tellText(text), all.slice(0, 5), all));
+    box.hidden = false;
+    box.scrollIntoView({ block: "end" });
+    tellText(text);
   }
 
   function cardButtons(some, all) {
@@ -1521,19 +1683,16 @@ nav button[aria-pressed=false] span { display: none; }
     return row;
   }
 
-  function showCard(card, all) {
+  function showCard(card, all, text = []) {
     const [name, sound, info] = card[lang()], box = $("cardResult");
     box.replaceChildren(el("h2", name));
     if (lang() !== "en") box.append(el("p", card.en[0], { className: "big", lang: "en" }));
     if (sound) box.append(el("b", sound));
     box.append(el("p", info));
-    const row = el("div", "", { className: "row" });
-    row.append(btn(t("다시 듣기"), () => { unlockVoice(); tellCard(card); }), btn(t("다음 카드"), nextCard, "main"));
-    const others = el("details");
-    others.append(el("summary", t("다른 카드예요")), cardButtons(all.filter(one => one.card !== card).slice(0, 5), all));
-    box.append(row, others);
+    if (text.length) box.append(btn(t("글자 읽기"), () => { unlockVoice(); tellText(text); }));
+    box.append(...cardActions(() => tellCard(card), all.filter(one => one.card !== card).slice(0, 5), all));
     box.hidden = false;
-    box.scrollIntoView({ block: "nearest" });
+    box.scrollIntoView({ block: "end" });
     tellCard(card);
   }
 
@@ -1605,6 +1764,76 @@ nav button[aria-pressed=false] span { display: none; }
     }
   }
 
+  // 한글은 한국어 목소리로, 영어는 영어 목소리로 읽어요
+  async function tellText(text) {
+    hush();
+    const id = talkId;
+    await new Promise(done => setTimeout(done, 120));
+    for (const part of text.flatMap(line => line.match(/[가-힣][가-힣\d\s.,!?~]*|[a-z][a-z\d\s.,!?'’-]*/gi) || [])) {
+      if (id !== talkId) return;
+      // TIGER를 한 글자씩 읽지 않게 소문자로 바꿔요
+      await speak(part.trim().replace(/\b[A-Z]{3,}\b/g, word => word.toLowerCase()), /[가-힣]/.test(part) ? "ko-KR" : "en-US");
+    }
+  }
+
+  /* ========== 메뉴 바꾸기 ========== */
+  const TABS = [...document.querySelectorAll("#nav button")].map(b => b.dataset.tab);
+  function goTab(name) {
+    const move = TABS.indexOf(name) - TABS.indexOf(tab);
+    if (hearing) hearing.stop = true;
+    closeCards();
+    tab = name;
+    if (tab === "more") fillBaby();
+    render();
+    $("view").scrollTop = 0;
+    const page = $("tab-" + tab);
+    page.classList.remove("from-left", "from-right");
+    if (move) {
+      page.classList.add(move > 0 ? "from-right" : "from-left");
+      page.onanimationend = () => page.classList.remove("from-left", "from-right");
+    }
+  }
+
+  // 화면이나 아래 메뉴를 좌우로 밀면 옆 메뉴로 가요
+  let swipe = null;
+  function endSwipe() {
+    if (swipe) swipe.page.style.transform = "";
+    swipe = null;
+  }
+  for (const area of [$("view"), $("nav")]) {
+    area.addEventListener("touchstart", event => {
+      endSwipe();
+      const finger = event.touches[0];
+      // 소리를 듣는 중이거나, 입력 칸이나 볼륨을 만질 때는 넘기지 않아요
+      if (event.touches.length !== 1 || hearing || event.target.closest("input, select")) return;
+      // 화면 양쪽 끝은 휴대폰의 뒤로 가기 동작에 양보해요
+      if (finger.clientX < 24 || finger.clientX > innerWidth - 24) return;
+      swipe = { x: finger.clientX, y: finger.clientY, dx: 0, at: Date.now(), on: false, page: $("tab-" + tab) };
+    }, { passive: true });
+    area.addEventListener("touchmove", event => {
+      if (!swipe) return;
+      if (event.touches.length !== 1) { endSwipe(); return; }
+      const dx = event.touches[0].clientX - swipe.x, dy = event.touches[0].clientY - swipe.y;
+      if (!swipe.on) {
+        if (Math.hypot(dx, dy) < 8) return;
+        if (Math.abs(dx) < Math.abs(dy) * 1.5) { endSwipe(); return; }   // 위아래로 넘기는 중이에요
+        swipe.on = true;
+      }
+      if (event.cancelable) event.preventDefault();
+      swipe.dx = dx;
+      swipe.page.style.transform = `translateX(${dx * .35}px)`;
+    }, { passive: false });
+    area.addEventListener("touchend", event => {
+      if (!swipe) return;
+      const { on, dx, at } = swipe, next = TABS[TABS.indexOf(tab) + (dx < 0 ? 1 : -1)];
+      endSwipe();
+      if (!on) return;
+      if (event.cancelable) event.preventDefault();   // 민 다음에 버튼이 눌리지 않게 해요
+      if (next && (Math.abs(dx) > 70 || Math.abs(dx) > 35 && Date.now() - at < 250)) goTab(next);
+    }, { passive: false });
+    area.addEventListener("touchcancel", endSwipe);
+  }
+
   /* ========== 버튼 연결 ========== */
   $("cardStart").onclick = () => { unlockVoice(); openCards(); };
   $("shutter").onclick = () => {
@@ -1634,14 +1863,7 @@ nav button[aria-pressed=false] span { display: none; }
     };
   });
   document.querySelectorAll("#nav button").forEach(b => {
-    b.onclick = () => {
-      if (hearing) hearing.stop = true;
-      closeCards();
-      tab = b.dataset.tab;
-      if (tab === "more") fillBaby();
-      render();
-      $("view").scrollTop = 0;
-    };
+    b.onclick = () => goTab(b.dataset.tab);
   });
   $("toast").lastElementChild.onclick = () => {
     const back = undo;
